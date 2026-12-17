@@ -1,0 +1,24 @@
+# Add these lines to your MOODLE project's docker-compose.yml
+# (not to this repository). They attach the Moodle web and cron
+# containers to the sandbox network, in addition to their own network.
+
+services:
+  moodle:
+    # ...existing settings...
+    networks:
+      - default
+      - sandbox
+
+  moodle-cron:
+    # ...existing settings...
+    networks:
+      - default
+      - sandbox
+
+networks:
+  sandbox:
+    external: true
+    name: moodle-sandbox
+
+# Then, in the Moodle project folder:
+#   docker compose up -d --no-deps moodle moodle-cron

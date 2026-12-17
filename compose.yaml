@@ -1,0 +1,67 @@
+# moodle-sandbox: private code-execution services for Moodle
+#   maxima -> goemaxima, used by the STACK question type
+#   jobe   -> jobeinabox, used by the CodeRunner question type
+#
+# Both services live only on the internal Docker network ${SANDBOX_NETWORK}.
+# Nothing is published on the host, and the network has no route to the
+# internet or the host. Only containers attached to the same network
+# (Moodle web + cron) can reach them.
+#
+# Image source:
+#   official images (default)   COMPOSE_FILE=compose.yaml
+#   locally built images        COMPOSE_FILE=compose.yaml:compose.local.yaml
+# (set in .env, see .env.example)
+
+name: moodle-sandbox
+
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+services:
+  maxima:
+    image: mathinstitut/goemaxima:${STACKMAXIMA_VERSION:?set STACKMAXIMA_VERSION in .env}-latest
+    container_name: maxima
+    restart: always
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    cap_add:
+      - SETGID
+      - SETUID
+    environment:
+      TZ: ${TZ:-UTC}
+      GOEMAXIMA_NUSER: ${GOEMAXIMA_NUSER:-32}
+      GOEMAXIMA_QUEUE_LEN: ${GOEMAXIMA_QUEUE_LEN:-3}
+    networks:
+      - sandbox
+    logging: *logging
+
+  jobe:
+    image: trampgeek/jobeinabox:latest
+    container_name: jobe
+    restart: always
+    cpus: ${JOBE_CPUS:-4}
+    mem_limit: ${JOBE_MEMORY:-4g}
+    healthcheck:
+      test:
+        - CMD
+        - python3
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://localhost/jobe/index.php/restapi/languages', timeout=5)"
+      interval: 60s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+    networks:
+      - sandbox
+    logging: *logging
+
+networks:
+  sandbox:
+    external: true
+    name: ${SANDBOX_NETWORK:-moodle-sandbox}

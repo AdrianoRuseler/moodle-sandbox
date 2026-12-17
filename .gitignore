@@ -1,0 +1,6 @@
+# Local settings and secrets
+.env
+secrets/api_keys
+
+# Source checkouts used by scripts/build-local.sh
+build/
