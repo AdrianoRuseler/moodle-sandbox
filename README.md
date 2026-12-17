@@ -54,7 +54,7 @@ moodle-sandbox/
 ## Quick start
 
 ```bash
-git clone https://github.com/<you>/moodle-sandbox.git /opt/moodle-sandbox
+git clone https://github.com/AdrianoRuseler/moodle-sandbox.git /opt/moodle-sandbox
 cd /opt/moodle-sandbox
 cp .env.example .env
 nano .env                         # set STACKMAXIMA_VERSION (see below)
